@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тайный Санта</title>
+<meta name="claude:search" content="Страница жеребьёвки Тайного Санты. Выберите своё имя, введите личный код из WhatsApp и узнайте, кому дарите подарок. Secret Santa, новогодний обмен подарками.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8eef5;--ink:#14263f;--card:#fff;--red:#c22f3d;--line:#b9c7d8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c30;--ink:#eef3fa;--card:#192b47;--red:#e0505c;--line:#34496b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1c30;--ink:#eef3fa;--card:#192b47;--red:#e0505c;--line:#34496b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:24px 16px}
+h1{font:600 28px/1.2 Unbounded,system-ui,sans-serif;margin:0 0 8px}
+select,input,button{font:inherit;color:inherit;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px;margin-top:10px}
+input{text-transform:uppercase;letter-spacing:.15em}
+button{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+.tag{background:var(--card);border:2px dashed var(--red);border-radius:48px 48px 14px 14px;text-align:center;padding:20px;margin-top:20px;overflow-wrap:anywhere}
+.tag::before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--line);margin:0 auto 16px}
+.tag strong{display:block;font:600 30px/1.3 Unbounded,system-ui,sans-serif;color:var(--red);margin:12px 0}
+.err{color:var(--red);font-weight:700;min-height:1.5em}
+</style>
+</head>
+<body>
+<main>
+<h1>Тайный Санта</h1>
+<p>Выберите своё имя и введите личный код, который вам прислал организатор.</p>
+<select id="who"></select>
+<input id="code" placeholder="КОД (8 цифр)" maxlength="12" inputmode="numeric" autocomplete="off">
+<button id="go">Узнать, кому я дарю</button>
+<p class="err" id="err" role="alert"></p>
+<div id="out"></div>
+</main>
+<script>
+const D=[{"n":"Акош","s":"9e3bbba7049f6e811ee8f45aa5ca823c","c":"8c894870a160d457b7f5a45bef4678549c61dec46fcd32d5f481b12f741003ea","k":"a96bd2eb2b5ccbcf5af5d8e7aa7b3a7b7bb48a1f8cb01eacc3daa125c5906397"},{"n":"Баян","s":"a7aeba6cdd9b446efde59b8d0472a3a2","c":"8129b81766219a74913bd1158f224fb314c9fee57e936adea6d12e254d0b90cf","k":"9f08b054c954dfcafd61f193cf526495419d78a9107a77e7c09409017bf018b7"},{"n":"Дони","s":"0ac3943630581b4539730aea63a6e0f4","c":"99b25c8bf48367bdf3e3ff3eda9bef921e0f059dece2112bd11464a9fb063ca4","k":"b7563b53d38a5817aa59c27cacd48c75419957ca765910fd3a51dcf0e39a994e"},{"n":"Мадо","s":"1945bca893d985450ad086c5e452694a","c":"e181e48a43c6be55053804269d9fb8c857ad53b576622d85cff0858808d2c48f","k":"6feae9bb14045bb93fd662dedb89a834db1862debba261be3eeaf079e6b8c7d7"},{"n":"Сара","s":"69260fb2a967e10a13ab97eb7467a45b","c":"b1a045e69a474069fbf331fc473b7c87e0698b1540bfea6f56a1678fa8944b8a","k":"2c123edd70e6f0babf20b3c3cdea13aea31d59ef991796e187546ed084273bf2"},{"n":"Мока","s":"d900f9d7258bb4c6f2a16ad21728aa4d","c":"a6ee92d9a18d368b63bea470450ee486d74d27f857426de3227594e6fbba258b","k":"d9807c80570b07d267ccc5519c66f6641f00d423b7352ec6b14bb8860766c137"},{"n":"Дано","s":"65bea74d41c7e9c734f5aa09c5fb57ec","c":"9059073619a6456eb5d88deb8cd609209ab2d9afda5a33d90646fa387d30017b","k":"4840bbe6b76e8473b698b620b977f26bff8933bf4c00c9ef377354194c1d68c7"},{"n":"Кука","s":"2c86531023f3c07957ab07b6f3b84241","c":"dc93cb1e25e27a04e27046fd8973fef20bf7cf999e78dece292689a0c00503fe","k":"61d501652532490a888d4a037db46841e6114eb9a37934cbcb72ef9341672231"}];
+const who=document.getElementById('who');
+D.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.n;who.appendChild(o)});
+const hex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+const tohex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+document.getElementById('go').onclick=async()=>{
+  const err=document.getElementById('err'),out=document.getElementById('out');
+  err.textContent='';out.textContent='';
+  const p=D[who.value],code=document.getElementById('code').value.replace(/\s+/g,'').toUpperCase();
+  const go=document.getElementById('go');go.disabled=true;go.textContent='Проверяю…';
+  try{
+    const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);
+    const dk=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:hex(p.s),iterations:150000},key,512));
+    const chk=tohex(await crypto.subtle.digest('SHA-256',dk.slice(32)));
+    if(chk!==p.k){err.textContent='Неверный код для этого имени.';return}
+    const ct=hex(p.c),pt=ct.map((x,i)=>x^dk[i]);
+    const name=new TextDecoder().decode(pt.slice(1,1+pt[0]));
+    const tag=document.createElement('div');tag.className='tag';
+    const a=document.createElement('p'),s=document.createElement('strong'),c=document.createElement('p');
+    a.textContent=p.n+', вы дарите подарок:';s.textContent=name;c.textContent='Никому не говорите!';
+    tag.append(a,s,c);out.appendChild(tag);
+  }catch(e){err.textContent='Не получилось. Попробуйте ещё раз.'}
+  finally{go.disabled=false;go.textContent='Узнать, кому я дарю'}
+};
+</script>
+</body>
+</html>
